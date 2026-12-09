@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sharadar"
+dynamic = ["version"]
+description = "Official Python client for the Sharadar data API: US fundamentals, prices, insiders and institutional holdings."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Sharadar" }]
+keywords = ["sharadar", "fundamentals", "stock prices", "financial data", "SF1", "SEP", "backtesting", "quant"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business :: Financial :: Investment",
+  "Typing :: Typed",
+]
+dependencies = ["requests>=2.25"]
+
+[project.optional-dependencies]
+pandas = ["pandas>=1.3"]
+dev = ["pytest>=7", "pandas>=1.3"]
+
+[project.urls]
+Homepage = "https://sharadar.com"
+Documentation = "https://sharadar.com/docs/intro"
+Source = "https://github.com/sharadar-data/sharadar-python"
+
+[tool.hatch.version]
+path = "src/sharadar/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sharadar"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: calls the real API with the free sample key"]
+addopts = "-m 'not live'"
