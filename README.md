@@ -51,7 +51,7 @@ client.get(
     sort="date.asc",
 )
 
-# Filter on any column. __gte, __gt, __lte and __lt compare.
+# Filter on a table's filter columns. __gte, __gt, __lte and __lt compare.
 client.get(
     "fundamentals",
     ticker="AAPL",
@@ -70,7 +70,9 @@ client.get("tickers", ticker="LEHMQ")
 | `fields` | Columns to return |
 | `sort` | One column, for example `date.asc` or `date.desc` |
 | `limit`, `offset` | Page size and position |
-| any column name | Exact match, or a comparison with `__gte`, `__gt`, `__lte`, `__lt` |
+| a filter column | Exact match, or a comparison with `__gte`, `__gt`, `__lte`, `__lt` |
+
+Only some columns of each table are filters: `client.describe(table)` marks them with `isfilter` = `Y`, and the docs page for each table lists them. The API ignores a filter on any other column.
 
 Legacy table codes (`SF1`, `SEP`, `SFP`, `SF2`, `SF3`, ...) work wherever a table name does.
 

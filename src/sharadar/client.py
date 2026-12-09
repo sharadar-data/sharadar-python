@@ -270,7 +270,8 @@ class Client:
 
         Common arguments: `ticker` (one, or a list), `start` and `end`
         (YYYY-MM-DD or a date), `fields`, `sort` (for example "date.asc"),
-        `limit`, `offset`. Any other keyword filters on that column, and
+        `limit`, `offset`. Any other keyword filters on that column, if it is
+        one of the table's filter columns (see describe()), and
         `column__gte`, `__gt`, `__lte`, `__lt` compare:
 
             client.get("fundamentals", ticker="AAPL", dimension="ARQ",
