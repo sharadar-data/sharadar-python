@@ -30,13 +30,14 @@ rows[0]
 # {'ticker': 'AAPL', 'date': '2024-01-31', 'open': ..., 'close': ..., 'closeadj': ..., ...}
 ```
 
-With a subscription, set your key once in the environment. It is shown on your [account page](https://sharadar.com/account):
+With a subscription, your key is shown on your [account page](https://sharadar.com/account). Set it once in your terminal (not in Python) before starting Python or Jupyter:
 
 ```bash
-export SHARADAR_API_KEY=your-key
+export SHARADAR_API_KEY=your-key          # Mac or Linux
+$env:SHARADAR_API_KEY = "your-key"        # Windows PowerShell
 ```
 
-`sharadar.Client()` picks it up. You can also pass `Client(api_key=...)`. The key is sent as a request header, so it does not appear in URLs or logs. [Plans and prices](https://sharadar.com/subscribe?utm_source=python-client).
+`sharadar.Client()` picks it up. To set it from inside Python instead, pass `sharadar.Client(api_key="your-key")`. The key is sent as a request header, so it does not appear in URLs or logs. [Plans and prices](https://sharadar.com/subscribe?utm_source=python-client).
 
 ## Querying
 
