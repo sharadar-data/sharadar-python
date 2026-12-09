@@ -5,6 +5,12 @@ from __future__ import annotations
 from typing import Optional
 
 SUBSCRIBE_URL = "https://sharadar.com/subscribe?utm_source=python-client"
+
+
+def subscribe_url(source: str = "python-client") -> str:
+    return f"https://sharadar.com/subscribe?utm_source={source}"
+
+
 ACCOUNT_URL = "https://sharadar.com/account"
 
 

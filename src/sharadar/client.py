@@ -14,7 +14,7 @@ import requests
 from ._version import __version__
 from .errors import (
     ACCOUNT_URL,
-    SUBSCRIBE_URL,
+    subscribe_url,
     AuthenticationError,
     FreeTierError,
     InvalidRequestError,
@@ -123,12 +123,15 @@ class Client:
         timeout: float = 60.0,
         max_retries: int = 2,
         session: Optional[requests.Session] = None,
+        source: str = "python-client",
     ):
         self.api_key = api_key or os.environ.get(ENV_KEY) or SAMPLE_KEY
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.max_retries = max_retries
         self.session = session or requests.Session()
+        #: Names the calling tool in the User-Agent and in links back to sharadar.com.
+        self.source = source
         #: Headers of the most recent response (rate-limit counters and notices).
         self.last_headers: Mapping[str, str] = {}
 
@@ -143,7 +146,10 @@ class Client:
     # ------------------------------------------------------------------ HTTP
 
     def _headers(self, authenticated: bool = True) -> Dict[str, str]:
-        headers = {"User-Agent": f"sharadar-python/{__version__}"}
+        agent = f"sharadar-python/{__version__}"
+        if self.source != "python-client":
+            agent += f" ({self.source})"
+        headers = {"User-Agent": agent}
         if authenticated:
             headers["x-api-key"] = self.api_key
         return headers
@@ -233,7 +239,7 @@ class Client:
                 else "The key sent is being treated as free tier. Check that it is the key shown at "
                 f"{ACCOUNT_URL} and that the plan covers this table. "
             )
-            return FreeTierError(f"{error}. {hint}Plans: {SUBSCRIBE_URL}", status, description)
+            return FreeTierError(f"{error}. {hint}Plans: {subscribe_url(self.source)}", status, description)
         if status == 403:
             return NotAllowedError(message, status, description)
         if status == 400:
@@ -277,6 +283,15 @@ class Client:
         params["format"] = "json"
         response = self._request(f"data/{table}", params)
         return response.json().get("data", [])
+
+    def get_csv(self, table: str, **query: Any) -> str:
+        """One request to a table, returned as CSV text with a header line.
+
+        Takes the same arguments as get().
+        """
+        params = build_params(**query)
+        params["format"] = "csv"
+        return self._request(f"data/{table}", params).text
 
     def iter_pages(
         self, table: str, page_size: int = PAGE_SIZE, max_rows: Optional[int] = None, **query: Any
@@ -327,9 +342,7 @@ class Client:
             size = PAGE_SIZE if max_rows is None else min(PAGE_SIZE, max_rows - fetched)
             if size <= 0:
                 break
-            params = build_params(limit=size, offset=offset, **query)
-            params["format"] = "csv"
-            text = self._request(f"data/{table}", params).text
+            text = self.get_csv(table, limit=size, offset=offset, **query)
             frame = pd.read_csv(io.StringIO(text))
             if len(frame):
                 frames.append(frame)

@@ -263,3 +263,18 @@ def test_schema_calls_send_no_key():
     assert client.schema("stocks", format="sqlite").startswith("CREATE TABLE")
     assert all("x-api-key" not in c["headers"] for c in session.calls)
     assert session.calls[1]["params"] == {"format": "sqlite"}
+
+
+def test_source_is_named_in_the_user_agent_and_the_subscribe_link():
+    client, session = make(FakeResponse(403, {"error": "Exceeds free tier"}), source="mcp")
+    client.api_key = sharadar.SAMPLE_KEY
+    with pytest.raises(sharadar.FreeTierError) as info:
+        client.get("stocks", ticker="MRNA")
+    assert "utm_source=mcp" in str(info.value)
+    assert session.calls[0]["headers"]["User-Agent"].endswith("(mcp)")
+
+
+def test_get_csv_returns_text():
+    client, session = make(FakeResponse(text="ticker,date\nAAPL,2024-01-02\n"))
+    assert client.get_csv("stocks", ticker="AAPL", limit=1).splitlines()[0] == "ticker,date"
+    assert session.calls[0]["params"] == {"ticker": "AAPL", "limit": "1", "format": "csv"}

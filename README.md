@@ -73,6 +73,8 @@ client.get("tickers", ticker="LEHMQ")
 
 Legacy table codes (`SF1`, `SEP`, `SFP`, `SF2`, `SF3`, ...) work wherever a table name does.
 
+`client.get_csv(...)` takes the same arguments and returns CSV text.
+
 ### More than one page
 
 `get()` is one request. `get_all()` follows pages, and `iter_pages()` yields them one at a time:
